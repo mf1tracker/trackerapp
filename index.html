@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Makro- &amp; Ballaststoff-Dashboard</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#071012"><link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"DM Sans";font-weight:500;font-display:swap;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"DM Sans";font-weight:700;font-display:swap;src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Bricolage Grotesque";font-weight:500;font-display:swap;src:url(fonts/bricolage-grotesque-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Bricolage Grotesque";font-weight:700;font-display:swap;src:url(fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2")}
+:root{--bg:#071012;--gl:rgba(255,255,255,.06);--gb:rgba(255,255,255,.13);--tx:#e8f2ef;--mu:#8fa8a3;--fi:#5eead4;--pr:#ff8f6b;--ca:#ffd166;--fa:#b79cff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--tx);font:15px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:hidden;background:radial-gradient(60rem 40rem at 8% -10%,rgba(94,234,212,.2),transparent 60%),radial-gradient(50rem 40rem at 100% 8%,rgba(183,156,255,.17),transparent 60%),radial-gradient(40rem 30rem at 55% 115%,rgba(255,143,107,.13),transparent 60%),var(--bg);background-attachment:fixed}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
+h1,h2{font-family:"Bricolage Grotesque","DM Sans",sans-serif;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05}
+h2{font-size:18px;margin-bottom:12px}
+.sub{color:var(--mu);margin:8px 0 20px;max-width:60ch}
+.glass{background:var(--gl);border:1px solid var(--gb);border-radius:22px;padding:20px;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 24px 50px -28px rgba(0,0,0,.8)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.tile{padding:14px 16px;border-radius:16px}
+.tile b{font:700 24px "Bricolage Grotesque",sans-serif;display:block}
+.tile small{color:var(--mu)}
+.tile i{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:8px;overflow:hidden}
+.tile i s{display:block;height:100%;border-radius:4px;transition:width .4s}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+.col{display:grid;gap:16px;min-width:0}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06);margin-bottom:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+.seg button{flex:1;border:0;background:none;padding:8px 6px;border-radius:10px;color:var(--mu)}
+.seg button[aria-pressed=true]{background:rgba(94,234,212,.18);color:var(--fi);font-weight:700}
+.f2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+label{display:grid;gap:4px;color:var(--mu);font-size:13px}
+input,select{font:inherit;color:var(--tx);background:rgba(0,0,0,.28);border:1px solid var(--gb);border-radius:12px;padding:9px 11px;width:100%;min-width:0}
+select option{background:#0d1a1d}
+input[type=range]{padding:0;accent-color:var(--fi);background:none;border:0}
+:focus-visible{outline:2px solid var(--fi);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 96px;gap:10px;align-items:end;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{border:1px solid var(--gb);background:rgba(255,255,255,.05);border-radius:999px;padding:5px 12px;font-size:13px}
+.chip:hover{border-color:var(--fi)}
+.prev{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;margin:12px 0}
+.prev div{padding:8px 2px;border-radius:12px;background:rgba(0,0,0,.25)}
+.prev b{display:block;font:700 18px "Bricolage Grotesque",sans-serif}
+.prev small{color:var(--mu);font-size:12px}
+.prev .fb{background:rgba(94,234,212,.14);box-shadow:inset 0 0 0 1px rgba(94,234,212,.4)}
+.add{width:100%;border:0;border-radius:14px;padding:12px;background:linear-gradient(135deg,#5eead4,#7dd3fc);color:#04201c;font-weight:700;transition:transform .15s}
+.add:active{transform:scale(.98)}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.log li{display:grid;grid-template-columns:10px 1fr auto 30px;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.22)}
+.log li span.d{width:10px;height:10px;border-radius:50%}
+.log small{color:var(--mu)}
+.x{border:0;background:none;color:var(--mu);font-size:18px;border-radius:8px}
+.x:hover{color:var(--pr)}
+.empty{color:var(--mu);padding:8px 2px}
+.hero{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:20px;align-items:center}
+.ring{position:relative;width:100%;max-width:260px;aspect-ratio:1;margin:auto}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.ring .c b{font:700 44px/1 "Bricolage Grotesque",sans-serif;color:var(--fi)}
+.ring .c small{color:var(--mu)}
+.gap{font:500 17px/1.35 "Bricolage Grotesque",sans-serif;margin:0 0 10px}
+.ch{position:relative;height:230px}
+.tg{display:flex;gap:6px;margin-bottom:8px}
+.tg .chip[aria-pressed=true]{background:rgba(94,234,212,.18);border-color:var(--fi);color:var(--fi)}
+.note{color:var(--mu);font-size:12.5px;margin:10px 0 0}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><div class="wrap">
+<h1>Dein Tag in Makros und Ballaststoffen</h1>
+<p class="sub" id="sub"></p>
+<div class="tiles" id="tiles"></div>
+<div class="grid">
+<div class="col">
+ <section class="glass"><h2>Ziele</h2>
+  <div class="seg" id="mode"><button data-m="aufbau">Aufbau</button><button data-m="erhalt">Erhalt</button><button data-m="defizit">Defizit</button></div>
+  <div class="f2">
+   <label>Gewicht (kg)<input id="w" type="number" step=".5" min="40" max="200"></label>
+   <label>Größe (cm)<input id="h" type="number" min="140" max="230"></label>
+   <label>Alter<input id="a" type="number" min="14" max="90"></label>
+   <label>Aktivität<select id="act"><option value="1.4">Leicht (2x Training)</option><option value="1.55">Aktiv (4x Training)</option><option value="1.7">Sehr aktiv (5–6x)</option></select></label>
+  </div>
+  <label style="margin-top:12px">Ballaststoffziel: <b id="fgv" style="color:var(--fi)"></b><input id="fg" type="range" min="25" max="60" step="1"></label>
+  <p class="note">Richtwert: 14 g Ballaststoffe pro 1.000 kcal (mind. 30 g). Protein 2,0 g/kg im Aufbau, Fett 0,9 g/kg.</p>
+ </section>
+ <section class="glass"><h2>Mengenrechner</h2>
+  <label>Lebensmittel<select id="food"></select></label>
+  <div class="row"><label>Menge<input id="gr" type="range" min="0" max="600" step="5"></label><label>Gramm<input id="gn" type="number" min="0" max="2000" step="5"></label></div>
+  <div class="chips" id="chips"></div>
+  <div class="prev" id="prev"></div>
+  <p class="note" id="share" style="margin:0 0 12px"></p>
+  <button class="add" id="add">Zum Tag hinzufügen</button>
+ </section>
+ <section class="glass"><h2>Eigene Lebensmittel und Scan</h2>
+  <div class="chips"><button class="chip" id="scan">Barcode scannen</button></div>
+  <video id="vid" playsinline muted hidden style="width:100%;border-radius:14px;margin-bottom:8px"></video>
+  <div class="row"><label>Oder Barcode eintippen<input id="bc" inputmode="numeric" placeholder="Nummer unter dem Strichcode"></label><button class="chip" id="bcs" style="height:40px">Suchen</button></div>
+  <p class="note" id="msg">Scanne ein Produkt oder trage die Werte pro 100 g vom Etikett ein.</p>
+  <div class="f2" id="nf"></div>
+  <div class="chips"><button class="chip" id="sv">Speichern</button></div>
+  <ul class="log" id="cl"></ul>
+  <p class="note">Produktdaten aus Open Food Facts (ODbL). Die Werte stammen von Nutzern, bitte kurz prüfen.</p>
+ </section>
+ <section class="glass"><h2>Heute gegessen</h2><ul class="log" id="log"></ul><div class="chips"><button class="chip" id="clr">Tag leeren</button></div></section>
+</div>
+<div class="col">
+ <section class="glass"><div class="hero">
+  <div class="ring"><canvas id="cf" aria-label="Ballaststoffe nach Lebensmittel"></canvas><div class="c"><b id="fv">0</b><small id="ft"></small></div></div>
+  <div><h2>Ballaststoffe</h2><p class="gap" id="gap"></p><div class="chips" id="sug"></div></div>
+ </div></section>
+ <section class="glass"><h2>Zielerreichung</h2><div class="ch"><canvas id="cg"></canvas></div></section>
+ <section class="glass"><h2>Ballaststoff-Ranking</h2>
+  <div class="tg"><button class="chip" data-d="kcal">pro 100 kcal</button><button class="chip" data-d="g">pro 100 g</button></div>
+  <div class="ch" style="height:340px"><canvas id="cd"></canvas></div>
+  <p class="note">Tipp: Tippe auf einen Balken, um das Lebensmittel im Rechner zu laden. Nährwerte sind Richtwerte pro 100 g (Kohlenhydrate ohne Ballaststoffe).</p>
+ </section>
+</div></div></div>
+<script src="chart.umd.js"></script>
+<script>
+const B=[["Haferflocken",372,13.5,58.7,7,10],["Skyr natur",63,11,4,.2,0],["Magerquark",67,12,4,.3,0],["Linsen, trocken",340,25,50,1.5,11],["Kichererbsen (Dose)",120,7,14,2.8,5],["Kidneybohnen (Dose)",100,6.5,14,.5,6],["Vollkornbrot",220,7.5,40,1.5,7],["Vollkornnudeln, trocken",350,13,64,2.5,8],["Basmatireis, trocken",350,8,77,.8,1.5],["Süßkartoffel",86,1.6,17,.1,3],["Brokkoli",34,2.8,2.6,.4,2.6],["Himbeeren",43,1.2,5,.5,6.5],["Banane",90,1.1,20,.3,2],["Apfel",52,.3,11.5,.2,2.4],["Avocado",160,2,1.9,14.7,6.7],["Chiasamen",486,17,8,31,34],["Leinsamen, geschrotet",530,18,2,42,27],["Mandeln",590,21,5,52,12],["Erdnussmus",610,26,8,51,6.5],["Hähnchenbrust, roh",110,23.5,0,1.3,0],["Vollei",143,12.6,.7,9.9,0],["Whey-Pulver",380,80,6,5,0],["Roggenbrot",205,6,40,1.2,6],["Müsli ohne Zucker",360,11,58,7,9],["Vollkornreis, trocken",350,7.5,72,2.5,3.5],["Quinoa, trocken",368,14,57,6,7],["Couscous, trocken",355,12,70,1.5,3.5],["Kartoffeln",75,2,15.5,.1,1.8],["Bulgur, trocken",345,12,62,1.5,10],["Nudeln, trocken",355,12.5,70,1.5,3],["Kidneybohnen, trocken",335,23.5,35,.8,25],["Weiße Bohnen (Dose)",90,6,11,.5,5.5],["Edamame",120,11,4,5,5],["Erbsen, TK",80,5.5,9,.5,5],["Tofu natur",125,13,1,7.5,1],["Hummus",230,7,10,16,6],["Heidelbeeren",57,.7,12,.3,2.4],["Erdbeeren",32,.7,5.5,.3,2],["Orange",47,.9,9,.1,2.4],["Birne",57,.4,12.5,.1,3.1],["Kiwi",61,1.1,11.5,.5,3],["Datteln",280,2.5,65,.4,8],["Rosinen",300,3,74,.5,4],["Trockenpflaumen",240,2.2,57,.4,7],["Mango",60,.8,13,.4,1.6],["Ananas",50,.5,11,.1,1.4],["Spinat",25,2.9,1,.4,2.2],["Karotten",35,.9,7,.2,2.8],["Paprika",30,1,4.5,.3,2],["Tomaten",18,.9,2.6,.2,1.2],["Gurke",14,.7,2,.1,.5],["Zucchini",19,1.2,2.5,.3,1.1],["Rosenkohl",43,3.4,5,.3,3.8],["Blumenkohl",25,1.9,2.5,.3,2.5],["Rote Bete",43,1.6,7,.2,2.8],["Zwiebel",40,1.1,8,.1,1.7],["Champignons",22,3.1,.5,.3,1],["Grünkohl",50,4.3,5,.9,3.6],["Walnüsse",670,15,3,65,7],["Cashews",570,18,27,44,3.3],["Erdnüsse",590,26,8,49,8.5],["Haselnüsse",650,15,7,61,10],["Kürbiskerne",560,30,5,47,6],["Sonnenblumenkerne",590,21,11,51,9],["Sesam",575,18,11,50,12],["Hanfsamen",555,32,5,49,4],["Hüttenkäse",98,12,3,4.3,0],["Joghurt 3,5 %",65,3.5,4.7,3.5,0],["Milch 1,5 %",47,3.4,4.8,1.5,0],["Gouda 45 %",360,25,0,28,0],["Eiklar",48,10.5,.7,.2,0],["Putenbrust, roh",105,24,0,1,0],["Rinderhack, mager",140,21,0,6,0],["Lachs",205,20,0,13,0],["Thunfisch (Dose, Wasser)",110,25,0,1,0],["Olivenöl",884,0,0,100,0],["Butter",740,.7,.6,82,0],["Haferdrink",45,1,6.5,1.5,.8],["Sojadrink",40,3.3,.5,1.8,.5],["Flohsamenschalen",195,2,1,.5,80],["Haferkleie",245,17,50,7,15]];
+let F=B;
+const PAL=['#5eead4','#ff8f6b','#ffd166','#b79cff','#7dd3fc','#f9a8d4','#a3e635','#fdba74'];
+const $=s=>document.querySelector(s),n1=v=>(+v).toLocaleString('de-AT',{maximumFractionDigits:1}),n0=v=>Math.round(v).toLocaleString('de-AT');
+let S={mode:'aufbau',w:92.5,h:194,a:25,act:1.55,fg:45,man:false,sel:0,g:100,d:'kcal',log:[],cu:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem('mfd-v1')||'{}'))}catch(e){}
+S.log=S.log.filter(e=>e.x);F=B.concat(S.cu);
+const save=()=>{try{localStorage.setItem('mfd-v1',JSON.stringify(S))}catch(e){}};
+function T(){const td=(10*S.w+6.25*S.h-5*S.a+5)*S.act,k=Math.round(td+{aufbau:300,erhalt:0,defizit:-400}[S.mode]),p=Math.round(S.w*{aufbau:2,erhalt:1.8,defizit:2.2}[S.mode]),f=Math.round(S.w*.9),c=Math.max(0,Math.round((k-4*p-9*f)/4)),fi=S.man?S.fg:Math.min(45,Math.max(30,Math.round(14*k/1000)));return{k,p,c,f,fi}}
+function tot(){return S.log.reduce((a,e)=>{const x=e.x,r=e.g/100;a.k+=x[1]*r;a.p+=x[2]*r;a.c+=x[3]*r;a.f+=x[4]*r;a.b+=x[5]*r;return a},{k:0,p:0,c:0,f:0,b:0})}
+let cf,cg,cd;
+if(typeof Chart!=='undefined'){
+ Chart.defaults.color='#9fb4b0';Chart.defaults.font.family='"DM Sans",system-ui,sans-serif';
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)Chart.defaults.animation=false;
+ cf=new Chart($('#cf'),{type:'doughnut',data:{labels:[],datasets:[{data:[],backgroundColor:[],borderWidth:0,spacing:2,borderRadius:6}]},options:{cutout:'78%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+n1(c.raw)+' g'}}}}});
+ cg=new Chart($('#cg'),{type:'bar',data:{labels:['Kalorien','Protein','Kohlenhydrate','Fett','Ballaststoffe'],datasets:[{data:[],backgroundColor:['#e8f2ef','#ff8f6b','#ffd166','#b79cff','#5eead4'],borderRadius:8,barThickness:22}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{suggestedMax:110,ticks:{callback:v=>v+' %'},grid:{color:'rgba(255,255,255,.07)'}},y:{grid:{display:false}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.raw+' % des Ziels'+(c.dataset.t?' ('+c.dataset.t[c.dataIndex]+')':'')}}}}});
+ cd=new Chart($('#cd'),{type:'bar',data:{labels:[],datasets:[{data:[],backgroundColor:[],borderRadius:6}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{grid:{color:'rgba(255,255,255,.07)'}},y:{grid:{display:false},ticks:{autoSkip:false,font:{size:11}}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+n1(c.raw)+' g Ballaststoffe'}}},onClick:(e,els)=>{if(els.length){S.sel=cd.data.ids[els[0].index];S.g=Math.max(S.g,50);render()}}}});
+}
+
+$('#chips').innerHTML=[50,100,150,250,400].map(g=>`<button class="chip" data-g="${g}">${g} g</button>`).join('');
+function render(){
+ F=B.concat(S.cu);const fo=$('#food');if(fo.options.length!==F.length)fo.innerHTML=F.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');if(S.sel>=F.length)S.sel=0;
+ const t=T(),s=tot(),act=document.activeElement;
+ const set=(id,v)=>{const el=$(id);if(el!==act)el.value=v};
+ set('#w',S.w);set('#h',S.h);set('#a',S.a);set('#act',S.act);
+ $('#fg').value=t.fi;$('#fgv').textContent=t.fi+' g';
+ document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
+ document.querySelectorAll('.tg .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===S.d));
+ $('#sub').textContent={aufbau:'Aufbau-Modus: leichter Überschuss, viel Protein und genug Ballaststoffe, damit die Verdauung bei hoher Kalorienzufuhr mitkommt.',erhalt:'Erhalt-Modus: Kalorien bleiben auf Bedarf, Fokus auf Protein und Ballaststoffe.',defizit:'Defizit-Modus: Kalorien unter Bedarf, Protein hoch, Ballaststoffe halten dich satt.'}[S.mode];
+ const M=[['Kalorien',s.k,t.k,'kcal','#e8f2ef'],['Protein',s.p,t.p,'g','#ff8f6b'],['Kohlenhydrate',s.c,t.c,'g','#ffd166'],['Fett',s.f,t.f,'g','#b79cff']];
+ $('#tiles').innerHTML=M.map(m=>`<div class="glass tile"><small>${m[0]}</small><b>${n0(m[1])}</b><small>von ${n0(m[2])} ${m[3]}</small><i><s style="width:${Math.min(100,m[1]/m[2]*100)}%;background:${m[4]}"></s></i></div>`).join('');
+ const x=F[S.sel],r=S.g/100;
+ $('#food').value=S.sel;set('#gn',S.g);$('#gr').value=Math.min(S.g,600);
+ $('#prev').innerHTML=[['kcal',x[1]*r],['Protein',x[2]*r],['KH',x[3]*r],['Fett',x[4]*r],['Ballast.',x[5]*r]].map((v,i)=>`<div class="${i==4?'fb':''}"><b>${n1(v[1])}</b><small>${v[0]}</small></div>`).join('');
+ $('#share').textContent=x[5]?`Das deckt ${n0(x[5]*r/t.fi*100)} % deines Ballaststoffziels.`:'Dieses Lebensmittel liefert keine Ballaststoffe.';
+ $('#log').innerHTML=S.log.length?S.log.map((e,j)=>{const y=e.x,q=e.g/100;return`<li><span class="d" style="background:${PAL[j%8]}"></span><span>${y[0]}<br><small>${e.g} g, ${n0(y[1]*q)} kcal, ${n1(y[2]*q)} g Protein</small></span><b style="color:var(--fi)">${n1(y[5]*q)} g</b><button class="x" data-r="${j}" aria-label="Entfernen">×</button></li>`}).join(''):'<li class="empty">Noch nichts eingetragen. Wähle ein Lebensmittel und füge es hinzu.</li>';
+ const gap=t.fi-s.b;
+ $('#fv').textContent=n1(s.b);$('#ft').textContent='von '+t.fi+' g';
+ $('#gap').textContent=gap>0?`Noch ${n1(gap)} g bis zum Ziel. Diese Mengen würden die Lücke allein schließen:`:`Ziel erreicht, ${n1(-gap)} g drüber. Bei viel Ballaststoffen auf genug Wasser achten.`;
+ $('#sug').innerHTML=gap>0?['Haferflocken','Linsen','Kichererbsen','Chiasamen','Himbeeren','Vollkornbrot'].map(nm=>{const i=F.findIndex(f=>f[0].startsWith(nm)),g=Math.ceil(gap/F[i][5]*20)*5;return`<button class="chip" data-i="${i}" data-g="${g}">${g} g ${F[i][0].split(',')[0]}</button>`}).join(''):'';
+ if(cf){const L=S.log.map(e=>e.x[0]),D=S.log.map(e=>e.x[5]*e.g/100);if(gap>0){L.push('Noch offen');D.push(gap)}
+  cf.data.labels=L;cf.data.datasets[0].data=D;cf.data.datasets[0].backgroundColor=D.map((_,j)=>gap>0&&j==D.length-1?'rgba(255,255,255,.08)':PAL[j%8]);cf.update()}
+ if(cg){const v=[[s.k,t.k],[s.p,t.p],[s.c,t.c],[s.f,t.f],[s.b,t.fi]];cg.data.datasets[0].data=v.map(a=>Math.round(a[0]/a[1]*100));cg.data.datasets[0].t=v.map((a,i)=>n0(a[0])+' von '+n0(a[1])+(i?' g':' kcal'));cg.update()}
+ if(cd){const k=S.d==='kcal',R=F.map((f,i)=>({i,n:f[0].split(',')[0],v:k?f[5]/f[1]*100:f[5]})).filter(o=>o.v>0).sort((a,b)=>b.v-a.v).slice(0,14);
+  cd.data.labels=R.map(o=>o.n);cd.data.ids=R.map(o=>o.i);cd.data.datasets[0].data=R.map(o=>+o.v.toFixed(1));cd.data.datasets[0].backgroundColor=R.map(o=>o.i===S.sel?'#5eead4':'rgba(94,234,212,.35)');cd.update()}
+ $('#cl').innerHTML=S.cu.map((x,k)=>`<li><span class="d" style="background:#5eead4"></span><span>${x[0]}<br><small>${n0(x[1])} kcal, ${n1(x[5])} g Ballaststoffe pro 100 g</small></span><span></span><button class="x" data-cd="${k}" aria-label="Löschen">×</button></li>`).join('');
+ save()}
+document.addEventListener('input',e=>{const i=e.target.id;
+ if(['w','h','a'].includes(i)){const v=parseFloat(e.target.value);if(v>0)S[i]=v}
+ else if(i==='act')S.act=+e.target.value;
+ else if(i==='fg'){S.fg=+e.target.value;S.man=true}
+ else if(i==='food')S.sel=+e.target.value;
+ else if(i==='gr')S.g=+e.target.value;
+ else if(i==='gn')S.g=Math.max(0,Math.min(2000,parseFloat(e.target.value)||0));
+ else return;render()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m){S.mode=b.dataset.m;S.man=false}
+ else if(b.dataset.d)S.d=b.dataset.d;
+ else if(b.dataset.i){S.sel=+b.dataset.i;S.g=Math.min(+b.dataset.g,2000)}
+ else if(b.dataset.g)S.g=+b.dataset.g;
+ else if(b.id==='add'){if(S.g>0)S.log.push({x:F[S.sel],g:S.g})}
+ else if(b.dataset.r)S.log.splice(+b.dataset.r,1);
+ else if(b.id==='clr')S.log=[];
+ else return;render()});
+const msg=t=>{$('#msg').textContent=t};
+$('#nf').innerHTML='<label style="grid-column:1/-1">Name<input id="nn"></label>'+['kcal','Protein (g)','Kohlenhydrate (g)','Fett (g)','Ballaststoffe (g)'].map((l,i)=>`<label>${l}<input id="n${i}" type="number" min="0" step="any" inputmode="decimal"></label>`).join('');
+const fill=(a,bc)=>{$('#nn').value=a[0]||'';$('#nn').dataset.bc=bc||'';[0,1,2,3,4].forEach(i=>{const v=a[i+1];$('#n'+i).value=v==null?'':Math.round(v*10)/10})};
+$('#sv').onclick=()=>{const nm=$('#nn').value.replace(/[<>&"`]/g,'').trim();if(!nm||$('#n0').value===''){msg('Bitte Name und kcal eintragen.');return}
+ S.cu.push([nm,...[0,1,2,3,4].map(i=>+$('#n'+i).value||0),$('#nn').dataset.bc||'']);F=B.concat(S.cu);S.sel=F.length-1;S.g=100;fill([]);msg('Gespeichert: '+nm+'. Du findest es im Mengenrechner.');render()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(b){S.cu.splice(+b.dataset.cd,1);F=B.concat(S.cu);S.sel=0;render()}});
+async function look(code){code=code.replace(/\D/g,'');if(code.length<8){msg('Bitte einen gültigen Barcode eingeben.');return}
+ const k=S.cu.findIndex(x=>x[6]===code);if(k>=0){S.sel=B.length+k;msg('Schon gespeichert: '+S.cu[k][0]);render();return}
+ msg('Suche …');
+ try{const r=await fetch('https://world.openfoodfacts.org/api/v3/product/'+code+'?fields=product_name,brands,nutriments'),j=await r.json(),p=j.product;
+  if(!p||!p.product_name){msg('Produkt nicht gefunden. Trage die Werte bitte selbst ein.');return}
+  const n=p.nutriments||{};fill([p.product_name+(p.brands?' ('+p.brands.split(',')[0]+')':''),n['energy-kcal_100g'],n['proteins_100g'],n['carbohydrates_100g'],n['fat_100g'],n['fiber_100g']],code);
+  msg(n['fiber_100g']==null?'Gefunden, aber Ballaststoffe fehlen. Bitte ergänzen und speichern.':'Gefunden. Bitte Werte kurz prüfen und speichern.')
+ }catch(e){msg('Keine Verbindung. Neue Produkte brauchen Internet, gespeicherte nicht.')}}
+let strm,tm;
+const stop=()=>{clearInterval(tm);strm&&strm.getTracks().forEach(t=>t.stop());strm=null;$('#vid').hidden=true};
+$('#scan').onclick=async()=>{if(strm){stop();return}
+ if(!('BarcodeDetector' in window)){msg('Dieser Browser liest keine Barcodes. Tippe die Nummer ein.');return}
+ try{const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
+  strm=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('#vid');v.srcObject=strm;v.hidden=false;await v.play();msg('Halte den Strichcode ins Bild.');
+  tm=setInterval(async()=>{try{const c=await det.detect(v);if(c.length){stop();$('#bc').value=c[0].rawValue;look(c[0].rawValue)}}catch(e){}},300)
+ }catch(e){stop();msg('Kamera nicht verfügbar. Erlaube den Zugriff oder tippe die Nummer ein.')}};
+$('#bcs').onclick=()=>look($('#bc').value);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+</script></body></html>
